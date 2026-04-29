@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hobby Detail</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #FDFCFE; }
+    .navbar { background-color: #f0eef3; }
+    .hero-img { width: 100%; height: 250px; object-fit: cover; border-radius: 1rem; }
+    .learning-chip { display: inline-block; margin-top: 6px; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; border: 1px solid #d5d6ec; }
+    .learning-beginner { background-color: #e7f6ea; border-color: #b7e1c1; color: #1e7e34; }
+    .learning-intermediate { background-color: #fff4e5; border-color: #ffd8a8; color: #b26a00; }
+    .learning-advanced { background-color: #fbeaf0; border-color: #f2b6cc; color: #993355; }
+    .hobby-info { background: #f8f9fa; padding: 0.9rem 1rem; border-radius: 1rem; margin-top: 10px; font-size: 0.95rem; line-height: 1.5; }
+    .info-card { background: #fff; border-radius: 1rem; padding: 1rem; text-align: center; transition: 0.2s ease; border: 1.5px solid transparent; }
+    .info-card:hover, .info-card:active { border-color: #5a4fcf; box-shadow: 0 6px 18px rgba(90,79,207,0.15); }
+    .video-thumb { width: 100%; height: 180px; object-fit: cover; border-radius: 0.75rem; }
+    .video-cta { margin-top: 0.5rem; margin-bottom: 0; font-size: 0.85rem; font-weight: 600; color: #4f537f; }
+    h2 { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">Hobby Helper</a>
+  </div>
+</nav>
+
+<div class="container mt-3">
+  <a href="index.html" class="back-btn">← Back</a>
+</div>
+
+<div class="container mt-4">
+  <div class="row g-4">
+    <div class="col-md-5">
+      <img id="hobbyImage" class="hero-img" alt="Hobby image">
+    </div>
+    <div class="col-md-7">
+      <h2 id="hobbyTitle"></h2>
+      <div id="skillChip"></div>
+      <p id="hobbyBlurb" class="hobby-info"></p>
+    </div>
+  </div>
+  <div class="mt-4">
+    <h5>How to get started</h5>
+    <div id="videosRow" class="row g-3"></div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const hobby = (params.get("hobby") || "").toLowerCase().replace(/\s+/g, "");
+
+const data = {
+  yoga: {
+    title: "Yoga",
+    img: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600",
+    blurb: "Yoga blends movement, breathing, and mindfulness into a practice that strengthens both body and mind. It helps improve flexibility, balance, and posture over time. It also supports stress relief and mental clarity in everyday life.",
+    chipLevel: "intermediate",
+    videos: [
+      "https://www.youtube.com/watch?v=_8kV4FHSdNA",
+      "https://www.youtube.com/watch?v=FI5ARFlL77s",
+      "https://www.youtube.com/watch?v=oBu-pQG6sTY"
+    ]
+  },
+  gardening: {
+    title: "Gardening",
+    img: "https://media.cnn.com/api/v1/images/stellar/prod/210412105254-gardeningbeginnerslead.jpg",
+    blurb: "Gardening is a slow, grounding hobby that connects you to nature. It teaches patience as you care for living things over time. It also creates a calming space that improves mental wellbeing.",
+    chipLevel: "beginner",
+    videos: [
+      "https://www.youtube.com/watch?v=pLQuIuokP6Q",
+      "https://www.youtube.com/watch?v=uCM0Tvp6Dko",
+      "https://www.youtube.com/watch?v=8JwLnl-6l_g"
+    ]
+  },
+  rollerskating: {
+    title: "Roller Skating",
+    img: "https://bouncemagazine.co.uk/wp-content/uploads/2023/08/rollerskating-commercially-eligable-awesome-2022-11-10-09-54-26-utc-scaled.jpg",
+    blurb: "Roller skating is a fun, high-energy hobby that builds balance, coordination, and leg strength. It can be enjoyed solo or socially at a rink or outdoors. Whether you're learning tricks or just cruising around, it's a joyful way to stay active.",
+    chipLevel: "intermediate",
+    videos: [
+      "https://www.youtube.com/watch?v=tEuMF_tb1nI",
+      "https://www.youtube.com/watch?v=Z5cSnbNfuYo",
+      "https://www.youtube.com/watch?v=AiF1SGTkj00"
+    ]
+  },
+  journaling: {
+    title: "Journaling",
+    img: "https://images.unsplash.com/photo-1517842645767-c639042777db?w=600",
+    blurb: "Journaling is a simple but powerful habit that helps you process emotions, track growth, and clear your mind. All you need is a notebook and a few minutes each day. Over time it becomes a personal record of your thoughts, goals, and life.",
+    chipLevel: "beginner",
+    videos: [
+      "https://www.youtube.com/watch?v=YXxBFlxma3Q",
+      "https://www.youtube.com/watch?v=dArgOrm98Bk",
+      "https://www.youtube.com/watch?v=E8vwGLMTx5I"
+    ]
+  },
+  sketching: {
+    title: "Sketching",
+    img: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600",
+    blurb: "Sketching is a creative outlet that trains your eye to see the world more carefully. It requires no special equipment — just a pencil and paper to start. With regular practice, you'll be amazed how quickly your observation and drawing skills improve.",
+    chipLevel: "beginner",
+    videos: [
+      "https://www.youtube.com/watch?v=ewMksAbgdBI",
+      "https://www.youtube.com/watch?v=nDe7kHa6MVo",
+      "https://www.youtube.com/watch?v=5Zc1xVS_X7Q"
+    ]
+  },
+  cooking: {
+    title: "Cooking",
+    img: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600",
+    blurb: "Cooking is a life skill that doubles as a creative hobby. It lets you experiment with flavors, cuisines, and techniques at your own pace. The reward is immediate — a delicious meal you made yourself.",
+    chipLevel: "beginner",
+    videos: [
+      "https://www.youtube.com/watch?v=yOgQIEywEWg",
+      "https://www.youtube.com/watch?v=P6W8kwmwcno",
+      "https://www.youtube.com/watch?v=tKoI9Y6TZ9s"
+    ]
+  },
+  running: {
+    title: "Running",
+    img: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600",
+    blurb: "Running is one of the most accessible ways to build cardiovascular fitness and mental resilience. You can start at any pace, anywhere, with nothing but a good pair of shoes. Over time it becomes meditative — a moving practice for both body and mind.",
+    chipLevel: "beginner",
+    videos: [
+      "https://www.youtube.com/watch?v=v-p_0Bs4KNU",
+      "https://www.youtube.com/watch?v=GwKnceMTw9Y",
+      "https://www.youtube.com/watch?v=nEbkpMKFeeU"
+    ]
+  },
+  instrument: {
+    title: "Learn Music",
+    img: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=600",
+    blurb: "Learning an instrument is a deeply rewarding challenge that builds patience, discipline, and creativity. Even a few minutes of daily practice adds up to real progress over time. Music also gives you a language to express emotions that words sometimes can't reach.",
+    chipLevel: "intermediate",
+    videos: [
+      "https://www.youtube.com/watch?v=PyOKefHURsg",
+      "https://www.youtube.com/watch?v=ZN41d7Txcq0",
+      "https://www.youtube.com/watch?v=OA-DQPGvdiU"
+    ]
+  },
+  rockclimbing: {
+    title: "Rock Climbing",
+    img: "https://images.unsplash.com/photo-1522163182402-834f871fd851?w=600",
+    blurb: "Rock climbing is a full-body workout that challenges your strength, problem-solving, and mental focus all at once. Indoor climbing gyms make it easy to start safely and build confidence before heading outdoors. Every route is a puzzle that pushes you to think and move in new ways.",
+    chipLevel: "intermediate",
+    videos: [
+      "https://www.youtube.com/watch?v=S-4XZgARAuA",
+      "https://www.youtube.com/watch?v=ChkNPUj-5Lk",
+      "https://www.youtube.com/watch?v=GdvmNTZzYZ4"
+    ]
+  }
+};
+
+function chip(level) {
+  const el = document.getElementById("skillChip");
+  const span = document.createElement("span");
+  let cls = "learning-beginner";
+  if (level === "intermediate") cls = "learning-intermediate";
+  if (level === "advanced") cls = "learning-advanced";
+  span.className = "learning-chip " + cls;
+  span.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+  el.appendChild(span);
+}
+
+function getVideoId(url) {
+  const match = url.match(/[?&]v=([^&#]+)/);
+  return match ? match[1] : null;
+}
+
+function renderVideos(list) {
+  const row = document.getElementById("videosRow");
+  row.innerHTML = "";
+  list.forEach(url => {
+    const id = getVideoId(url);
+    if (!id) return;
+    const col = document.createElement("div");
+    col.className = "col-md-4";
+    col.innerHTML = `
+      <a href="${url}" target="_blank" style="text-decoration:none;">
+        <div class="info-card">
+          <img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" class="video-thumb" alt="Video thumbnail">
+          <p class="video-cta">Click to watch</p>
+        </div>
+      </a>`;
+    row.appendChild(col);
+  });
+}
+
+if (data[hobby]) {
+  const h = data[hobby];
+  document.getElementById("hobbyTitle").textContent = h.title;
+  document.getElementById("hobbyImage").src = h.img;
+  document.getElementById("hobbyBlurb").textContent = h.blurb;
+  chip(h.chipLevel);
+  renderVideos(h.videos);
+} else {
+  document.getElementById("hobbyTitle").textContent = "Hobby not found";
+}
+</script>
+
+</body>
+</html>

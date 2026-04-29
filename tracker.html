@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hobby Tracker</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #FDFCFE;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* NAVBAR (UNCHANGED STYLE) */
+    .navbar {
+      background-color: #f0eef3;
+    }
+
+    .card {
+      border-radius: 1rem;
+      padding: 1rem;
+      text-align: center;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .big {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .mood-btn {
+      background-color: #C1DADF;
+      border: none;
+    }
+
+    .mood-btn:hover {
+      background-color: #A0C9C9;
+    }
+
+    table.calendar {
+      table-layout: fixed;
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table.calendar th {
+      background-color: #f0eef3;
+      font-size: 0.75rem;
+      height: 40px;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+
+    table.calendar td {
+      border: 1px solid #ddd;
+      height: 100px;
+      vertical-align: top;
+      padding: 5px;
+      cursor: pointer;
+      position: relative;
+      background: #fff;
+    }
+
+    table.calendar td.today {
+      background-color: #d4f0d4;
+      font-weight: bold;
+    }
+
+    .day-number {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    /* FLOATING BUTTONS */
+    .fab-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 999;
+    }
+
+    .fab {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: none;
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .add-btn { background: #8588b5; }
+    .edit-btn { background: #d96b6b; }
+
+    .delete-x {
+      float: right;
+      cursor: pointer;
+      color: #d96b6b;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR (UNCHANGED EXACTLY) -->
+<nav class="navbar navbar-expand-lg navbar-light">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">Hobby Helper</a>
+    <ul class="navbar-nav ms-auto">
+      <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+      <li class="nav-item"><a class="nav-link active" href="tracker.html">Hobby Tracker</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row g-4">
+
+    <!-- LEFT -->
+    <div class="col-md-4">
+      <h5>Today</h5>
+      <div id="hobbyList"></div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col-md-8">
+      <div class="card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <button id="prevMonth" class="btn btn-outline-primary btn-sm">&lt;</button>
+          <h5 id="monthYear" class="mb-0"></h5>
+          <button id="nextMonth" class="btn btn-outline-primary btn-sm">&gt;</button>
+        </div>
+
+        <table class="calendar table table-bordered" id="calendar"></table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FLOATING ACTION BUTTONS -->
+<div class="fab-container">
+  <button class="fab add-btn" onclick="addHobby()">+</button>
+  <button class="fab edit-btn" onclick="toggleEdit()">✎</button>
+</div>
+
+<script>
+let hobbies = JSON.parse(localStorage.getItem("hobbies")) || [
+  "rollerskating",
+  "gardening",
+  "birdwatching"
+];
+
+let editMode = false;
+
+let today = new Date();
+let currentMonth = today.getMonth();
+let currentYear = today.getFullYear();
+
+/* STORAGE KEY */
+function key(y, m, d, h) {
+  return `${h}-${y}-${m + 1}-${d}`;
+}
+
+/* SAVE HOBBIES */
+function saveHobbies() {
+  localStorage.setItem("hobbies", JSON.stringify(hobbies));
+}
+
+/* RENDER LEFT PANEL */
+function renderHobbies() {
+  const wrap = document.getElementById("hobbyList");
+  wrap.innerHTML = "";
+
+  hobbies.forEach(hobby => {
+    const val = localStorage.getItem(key(today.getFullYear(), today.getMonth(), today.getDate(), hobby)) || 0;
+
+    const div = document.createElement("div");
+    div.className = "card mb-3";
+
+    div.innerHTML = `
+      ${editMode ? `<span class="delete-x" onclick="deleteHobby('${hobby}')">✕</span>` : ""}
+      <h6>${hobby}</h6>
+      <div class="big">${val}</div>
+      <small>Minutes</small>
+      <button class="btn btn-sm mood-btn mt-2" onclick="addTime('${hobby}')">
+        Add Time
+      </button>
+    `;
+
+    wrap.appendChild(div);
+  });
+}
+
+/* ADD TIME */
+function addTime(hobby) {
+  const input = prompt("Minutes?");
+  if (!input) return;
+
+  const k = key(today.getFullYear(), today.getMonth(), today.getDate(), hobby);
+  const current = parseInt(localStorage.getItem(k) || "0");
+
+  localStorage.setItem(k, current + parseInt(input));
+
+  renderHobbies();
+  generateCalendar(currentYear, currentMonth);
+}
+
+/* ADD HOBBY */
+function addHobby() {
+  const name = prompt("Enter new hobby name:");
+  if (!name) return;
+
+  const clean = name.toLowerCase().replace(/\s+/g, "");
+  if (hobbies.includes(clean)) return alert("Hobby already exists");
+
+  hobbies.push(clean);
+  saveHobbies();
+  renderHobbies();
+}
+
+/* DELETE HOBBY */
+function deleteHobby(hobby) {
+  hobbies = hobbies.filter(h => h !== hobby);
+  saveHobbies();
+  renderHobbies();
+}
+
+/* TOGGLE EDIT MODE */
+function toggleEdit() {
+  editMode = !editMode;
+  renderHobbies();
+}
+
+/* CALENDAR */
+function generateCalendar(year, month) {
+  const cal = document.getElementById("calendar");
+  cal.innerHTML = "";
+
+  document.getElementById("monthYear").innerText =
+    new Date(year, month).toLocaleString("default", {
+      month: "long",
+      year: "numeric"
+    });
+
+  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  let header = cal.insertRow();
+
+  days.forEach(d => {
+    let th = document.createElement("th");
+    th.innerText = d;
+    header.appendChild(th);
+  });
+
+  const first = new Date(year, month, 1).getDay();
+  const last = new Date(year, month + 1, 0).getDate();
+
+  let date = 1;
+
+  for (let i = 0; i < 6; i++) {
+    let row = cal.insertRow();
+
+    for (let j = 0; j < 7; j++) {
+      let cell = row.insertCell();
+
+      if ((i === 0 && j < first) || date > last) {
+        cell.innerHTML = "";
+      } else {
+        cell.innerHTML = `<div class="day-number">${date}</div>`;
+
+        hobbies.forEach(h => {
+          const val = localStorage.getItem(key(year, month, date, h));
+          if (val) {
+            cell.innerHTML += `<div style="font-size:11px">${h}: ${val}</div>`;
+          }
+        });
+
+        if (
+          date === today.getDate() &&
+          month === today.getMonth() &&
+          year === today.getFullYear()
+        ) {
+          cell.classList.add("today");
+        }
+
+        date++;
+      }
+    }
+  }
+}
+
+/* NAV */
+document.getElementById("prevMonth").onclick = () => {
+  currentMonth--;
+  if (currentMonth < 0) {
+    currentMonth = 11;
+    currentYear--;
+  }
+  generateCalendar(currentYear, currentMonth);
+};
+
+document.getElementById("nextMonth").onclick = () => {
+  currentMonth++;
+  if (currentMonth > 11) {
+    currentMonth = 0;
+    currentYear++;
+  }
+  generateCalendar(currentYear, currentMonth);
+};
+
+/* INIT */
+renderHobbies();
+generateCalendar(currentYear, currentMonth);
+</script>
+
+</body>
+</html>
